@@ -58,6 +58,10 @@ const JobSchema = new mongoose.Schema(
       ],
       default: "pending",
     },
+    video: {
+      type: String,
+      default: null,
+    },
     previousStatus: {
       type: String,
       enum: [
