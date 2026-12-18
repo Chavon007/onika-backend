@@ -3,7 +3,16 @@ import ArtisanProfileSchema from "../model/artisanProfileModel.js";
 import User from "../model/auth.js";
 import mongoose from "mongoose";
 import { normalizeText, normalizeList } from "../utliz/normalize.js";
-
+const ALLOWED_STATUSES = [
+  "pending",
+  "accepted",
+  "in_progress",
+  "awaiting_confirmation",
+  "completed",
+  "rejected",
+  "cancelled",
+  "disputed",
+];
 const AUTO_RELEASE_MS = 48 * 60 * 60 * 1000;
 
 // Case-insensitive check: does the artisan have the skill this job needs?
@@ -24,6 +33,7 @@ export const createJob = async ({
   landmark,
   images,
   priority,
+  video,
   city,
   session = null,
 }) => {
@@ -40,6 +50,7 @@ export const createJob = async ({
         landmark,
         lga: normalizeText(lga),
         images,
+        video: video || null,
         priority,
       },
     ],
@@ -350,17 +361,29 @@ export const CustomerCancelJob = async (jobId, customerId, session) => {
   };
 };
 
-export const CustomerJobHistory = async (customerId, page = 1, limit = 6) => {
+export const CustomerJobHistory = async (
+  customerId,
+  page = 1,
+  limit = 6,
+  status,
+) => {
+  page = Math.max(Number(page) || 1, 1);
+  limit = Math.min(Math.max(Number(limit) || 6, 1), 50);
   const skip = (page - 1) * limit;
+
+  const filter = { customerId };
+  if (status && ALLOWED_STATUSES.includes(status)) {
+    filter.status = status;
+  }
 
   const [jobs, total] = await Promise.all([
     jobModel
-      .find({ customerId })
+      .find(filter)
       .populate("artisanId", "fullName phoneNumber")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
-    jobModel.countDocuments({ customerId }),
+    jobModel.countDocuments(filter),
   ]);
   return { jobs, total, totalPages: Math.ceil(total / limit) };
 };
@@ -372,6 +395,7 @@ export const PrivateJobBooking = async ({
   images,
   description,
   date,
+  video,
   artisanId,
   session = null,
 }) => {
@@ -393,6 +417,7 @@ export const PrivateJobBooking = async ({
         address,
         date,
         images,
+        video: video || null,
         artisanId,
       },
     ],

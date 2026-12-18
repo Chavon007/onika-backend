@@ -646,6 +646,9 @@ export const customerJobHistoryController = async (req, res) => {
     const userId = req.user.id;
     const page = Math.max(parseInt(req.query.page) || 1, 1);
     const limit = Math.min(parseInt(req.query.limit) || 6, 30);
+
+    const status =
+      typeof req.query.status === "string" ? req.query.status : undefined;
     const user = await User.findById(userId);
 
     if (!user) {
@@ -665,6 +668,7 @@ export const customerJobHistoryController = async (req, res) => {
       userId,
       page,
       limit,
+      status
     );
 
     res.set("Cache-Control", "no-store");
@@ -677,6 +681,7 @@ export const customerJobHistoryController = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
 
 // Posts a private job to an artisan and holds the money in one transaction.
 export const PrivateJobBookingController = async (req, res) => {
@@ -703,13 +708,15 @@ export const PrivateJobBookingController = async (req, res) => {
         customerId: userId,
         session,
       });
+
+      
       if (!result.job) return;
-      await holdEscrow(result.job._id, session);
+
+      const held = await holdEscrow(result.job._id, session);
+      if (held.notFound || held.alreadyHeld) throw new Error("ESCROW_FAILED");
     });
 
-    const held = await holdEscrow(result.job._id, session);
-    if (held.notFound || held.alreadyHeld) throw new Error("ESCROW_FAILED");
-    if (result.notFound) {
+    if (result.notFound || !result.job) {
       return res
         .status(404)
         .json({ success: false, message: "Artisan does not exist" });
@@ -730,6 +737,12 @@ export const PrivateJobBookingController = async (req, res) => {
         success: false,
         message:
           "Insufficient wallet balance. Fund your wallet to post this job.",
+      });
+    }
+    if (err.message === "ESCROW_FAILED") {
+      return res.status(409).json({
+        success: false,
+        message: "Could not secure payment for this job. Please try again.",
       });
     }
     console.error(err);
