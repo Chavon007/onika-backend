@@ -22,6 +22,7 @@ import { startAutoReleaseJob } from "./jobs/autoReleaseJob.js";
 import WithdrawalRouter from "./route/withdrawalRoute.js";
 import EscrowRouter from "./route/escrowRoute.js";
 import EarningsRouter from "./route/earningRoute.js";
+// import createSuperAdmin from "./superAdmin.js";
 const app = express();
 
 app.post(
@@ -56,6 +57,7 @@ app.use("/api/earning", EarningsRouter);
 const startServer = async () => {
   try {
     await dbConfig();
+    // createSuperAdmin();
     startAutoReleaseJob();
     startWithdrawalJob();
     app.listen(PORT, () => {

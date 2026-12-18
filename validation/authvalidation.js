@@ -15,8 +15,12 @@ export const createAccountValidator = [
     .isEmail()
     .withMessage("Use a valid email address"),
 
-  body("role").trim().notEmpty().withMessage("Please select a role"),
-
+  body("role")
+    .trim()
+    .notEmpty()
+    .withMessage("Please select a role")
+    .isIn(["customer", "artisan"])
+    .withMessage("Role must be either customer or artisan"),
   body("password")
     .trim()
     .notEmpty()
