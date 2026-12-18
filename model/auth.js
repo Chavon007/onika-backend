@@ -24,17 +24,22 @@ const userSchema = new mongoose.Schema(
     otp: {
       type: String,
       default: null,
+      select: false,
     },
     otpExpiresAt: {
       type: Date,
       default: null,
+      select: false,
     },
     role: {
       type: String,
-      enum: ["customer", "artisan", "admin"],
+      enum: ["customer", "artisan", "admin", "super_admin"],
       default: "customer",
     },
-
+    mustChangePassword: {
+      type: Boolean,
+      default: false,
+    },
     state: {
       type: String,
       required: true,

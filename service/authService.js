@@ -9,7 +9,7 @@ import bcrypt from "bcryptjs";
 const OTP_LENGTH = 6;
 const OTP_EXPIRY_MINUTES = 5;
 const SALT_OTP = 10;
-
+const ALLOWED_SIGNUP_ROLES = ["cutsomer", "artisan"];
 export const generateOTP = async ({ email }) => {
   email = normalizeEmail(email);
   const user = await User.findOne({ email });
@@ -40,6 +40,12 @@ const createAccountService = async ({
   lga,
 }) => {
   email = normalizeEmail(email);
+
+  if (!ALLOWED_SIGNUP_ROLES.includes(role)) {
+    const err = new Error("Role must either be customer or artisan");
+    err.statusCode = 400;
+    throw err;
+  }
   const existingUser = await User.findOne({ email });
 
   if (existingUser) {
@@ -47,7 +53,7 @@ const createAccountService = async ({
     err.statusCode = 409;
     throw err;
   }
-  // Password is hashed exactly as typed. It is never normalized.
+
   const hashed = await hashPassword(password);
   const user = await User.create({
     fullName,
@@ -104,7 +110,9 @@ export const fetchUser = async ({ email }) => {
   return userObject;
 };
 export const OtpService = async ({ OTP, email }) => {
-  const existingUser = await User.findOne({ email: normalizeEmail(email) });
+  const existingUser = await User.findOne({
+    email: normalizeEmail(email),
+  }).select("+otp +otpExpiresAt");
 
   if (!existingUser) {
     const err = new Error("User does not exist");
