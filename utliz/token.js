@@ -6,6 +6,7 @@ export const generateToken = (user) => {
     {
       id: user.id,
       email: user.email,
+      role: user.role,
     },
     process.env.JWT_SECRET,
     {
@@ -25,6 +26,7 @@ export const generateRefreshToken = (user) => {
     {
       id: user.id,
       email: user.email,
+      role: user.role,
     },
     process.env.JWT_SECRET_REFRESH,
     {
