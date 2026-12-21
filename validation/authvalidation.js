@@ -25,8 +25,8 @@ export const createAccountValidator = [
     .trim()
     .notEmpty()
     .withMessage("Password is required")
-    .isLength({ min: 6 })
-    .withMessage("Password can't be less than 6 characters"),
+    .isLength({ min: 8 })
+    .withMessage("Password can't be less than 8 characters"),
   body("phoneNumber")
     .trim()
     .notEmpty()
