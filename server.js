@@ -23,6 +23,7 @@ import WithdrawalRouter from "./route/withdrawalRoute.js";
 import EscrowRouter from "./route/escrowRoute.js";
 import EarningsRouter from "./route/earningRoute.js";
 import AdminJobRoute from "./route/admin/jobRoute.js";
+import AdminAuthRoute from "./route/admin/authRoute.js";
 // import createSuperAdmin from "./superAdmin.js";
 const app = express();
 
@@ -56,6 +57,7 @@ app.use("/api", WithdrawalRouter);
 app.use("/api/escrow", EscrowRouter);
 app.use("/api/earning", EarningsRouter);
 app.use("/api/admin", AdminJobRoute);
+app.use("/api/admin", AdminAuthRoute);
 const startServer = async () => {
   try {
     await dbConfig();
